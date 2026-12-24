@@ -1,0 +1,18 @@
+// ===== Dazzling & Lame TREASURY site: rules to ADD =====
+// Paste these lines INSIDE the existing  match /databases/{database}/documents { ... }  block,
+// just above its closing brace. Do not delete anything. (v2Admin, v2Signed, v2Me and v2Member already exist there.)
+
+function v2Treasurer() { return v2Signed() && exists(/databases/$(database)/documents/v2_roles/treasurer) && get(/databases/$(database)/documents/v2_roles/treasurer).data.email == v2Me(); }
+
+match /v2_roles/{id} {
+  allow read: if v2Admin() || v2Member();
+  allow write: if v2Admin();
+}
+match /v2_pv/{id} {
+  allow read: if v2Admin() || v2Member();
+  allow create: if v2Admin() || (v2Treasurer() && request.resource.data.status == 'pending');
+  allow update: if v2Admin()
+    || (v2Treasurer() && resource.data.status in ['pending', 'rejected'] && request.resource.data.status == 'pending')
+    || (v2Treasurer() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['receipts']));
+  allow delete: if v2Admin() || (v2Treasurer() && resource.data.status in ['pending', 'rejected']);
+}
