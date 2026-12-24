@@ -246,10 +246,11 @@ function rolesPage() {
     '<label style="max-width:360px">Add a Treasurer<select id="trSel"><option value="">Select a member</option>' + pick.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('') + '</select></label>' +
     '<div><button class="btn" data-act="addtreas">Add Treasurer</button></div>' +
     '<h2 style="margin-top:22px">Approval emails</h2><p class="muted">When you approve a voucher, the Treasurer who wrote it gets an email at her login address. Paste the three EmailJS details here (emailjs.com, free).</p>' +
+    ((mailCfg || {}).svc && !ui.editMail ? '<div class="note item"><span><b>Emails are ON.</b> The settings are saved and hidden.</span><button class="btn ghost sm" data-act="editmail">Change</button></div>' :
     '<label style="max-width:360px">Service ID<input id="mSvc" value="' + esc((mailCfg || {}).svc || '') + '"></label>' +
     '<label style="max-width:360px">Template ID<input id="mTpl" value="' + esc((mailCfg || {}).tpl || '') + '"></label>' +
     '<label style="max-width:360px">Public Key<input id="mKey" value="' + esc((mailCfg || {}).key || '') + '"></label>' +
-    '<div><button class="btn" data-act="savemail">Save email settings</button> ' + ((mailCfg || {}).svc ? '<span class="muted">Emails are ON</span>' : '<span class="muted">Emails are OFF</span>') + '</div>' +
+    '<div><button class="btn" data-act="savemail">Save email settings</button> <span class="muted">Emails are OFF</span></div>') +
     (raw.members.length && !pick.length && !list.length ? '<p class="muted">No member has a login email yet. Add emails on the main site\'s Members page first.</p>' : '') + '</div>';
 }
 
@@ -441,9 +442,10 @@ document.addEventListener('click', function (ev) {
   else if (a === 'addrec' && p) addReceipt(p);
   else if (a === 'delpv') { if (b.getAttribute('data-confirm') !== '1') { b.setAttribute('data-confirm', '1'); b.textContent = 'Yes, delete it'; return; } DB.del('pv/' + b.getAttribute('data-id')).then(function () { toast('Deleted.'); location.hash = '#/pv'; }).catch(fail); }
   else if (a === 'csv') csv();
+  else if (a === 'editmail') { ui.editMail = true; sched(); }
   else if (a === 'savemail') {
     var g = function (i) { return String((document.getElementById(i) || {}).value || '').trim(); };
-    DB.set('roles/mail', { svc: g('mSvc'), tpl: g('mTpl'), key: g('mKey'), at: Date.now() }, true).then(function () { toast('Email settings saved.'); }).catch(fail);
+    DB.set('roles/mail', { svc: g('mSvc'), tpl: g('mTpl'), key: g('mKey'), at: Date.now() }, true).then(function () { ui.editMail = false; toast('Email settings saved. Emails are ON.'); sched(); }).catch(fail);
   }
   else if (a === 'addtreas') {
     var id = (document.getElementById('trSel') || {}).value, email = '';
