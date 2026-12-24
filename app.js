@@ -5,13 +5,13 @@ import { connect, ADMIN_EMAIL } from './data.js?v=1';
 var MAIN_SITE = 'https://larteyenoch50-gif.github.io/DAZZLING-AND-LAME-2.0/';
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var THEMES = [
-  { id: 'gold', label: 'Gold', accent: '#F2C230', bg: '#070707', deep: '#111111', card: '#15120a', line: '#2a2619', line2: '#3a3526', track: '#1b1810' },
-  { id: 'emerald', label: 'Emerald', accent: '#3FC79B', bg: '#04100c', deep: '#0a1a14', card: '#0d2119', line: '#1e3d31', line2: '#2c5546', track: '#12281f' },
-  { id: 'cyan', label: 'Cyan', accent: '#2FE3F0', bg: '#051218', deep: '#0a1b23', card: '#0c2029', line: '#1b3b48', line2: '#2a5668', track: '#11262f' },
-  { id: 'magenta', label: 'Magenta', accent: '#FF4FD8', bg: '#12050f', deep: '#1b0a17', card: '#240c20', line: '#46193e', line2: '#66285b', track: '#2e1029' },
-  { id: 'coral', label: 'Coral', accent: '#FF8A6B', bg: '#130806', deep: '#1d0f0b', card: '#28140f', line: '#4a2519', line2: '#6b3a29', track: '#33190f' },
-  { id: 'violet', label: 'Violet', accent: '#A58BFF', bg: '#0a0814', deep: '#120e22', card: '#181330', line: '#2f2755', line2: '#453a7c', track: '#1f1a3c' },
-  { id: 'cream', label: 'Cream', accent: '#F5EEE6', bg: '#14110d', deep: '#1c1812', card: '#231e16', line: '#3d3527', line2: '#564b37', track: '#2c261b' }
+  { id: 'blue', label: 'Blue', accent: '#2563EB' },
+  { id: 'emerald', label: 'Emerald', accent: '#059669' },
+  { id: 'violet', label: 'Violet', accent: '#7C3AED' },
+  { id: 'rose', label: 'Rose', accent: '#E11D48' },
+  { id: 'amber', label: 'Amber', accent: '#D97706' },
+  { id: 'teal', label: 'Teal', accent: '#0D9488' },
+  { id: 'slate', label: 'Slate', accent: '#334155' }
 ];
 var KINDS = { payment: 'Payment voucher', budget: 'Budget / itinerary', income: 'Other income' };
 
@@ -43,12 +43,11 @@ var emailKey = function (e) { return String(e || '').trim().toLowerCase(); };
 var pvLabel = function (p) { return 'PV-' + pad(p.no || 0); };
 
 function applyTheme(id) {
-  var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES[2], s = document.documentElement.style;
-  s.setProperty('--accent', t.accent); s.setProperty('--bg', t.bg); s.setProperty('--deep', t.deep); s.setProperty('--card', t.card);
-  s.setProperty('--line', t.line); s.setProperty('--line2', t.line2); s.setProperty('--track', t.track);
+  var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES[0];
+  document.documentElement.style.setProperty('--accent', t.accent);
   try { localStorage.setItem('dlt-theme', t.id); } catch (e) {}
 }
-function themeId() { try { return localStorage.getItem('dlt-theme') || 'cyan'; } catch (e) { return 'cyan'; } }
+function themeId() { try { return localStorage.getItem('dlt-theme') || 'blue'; } catch (e) { return 'blue'; } }
 
 // ---------- money from the main site ----------
 function memberSet() { var o = {}; raw.members.forEach(function (m) { o[m.id] = m.name; }); return o; }
