@@ -69,8 +69,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fff;font-weight:600;padding:11px 20px;border-radius:14px;z-index:50;max-width:90vw;text-align:center}
 .toast[hidden]{display:none}
 .sig{display:none}
-#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}#bg[hidden]{display:none}#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:bgfade 36s infinite}#bg:after{content:'';position:absolute;inset:0;background:rgba(246,247,251,.72)}
-@keyframes bgfade{0%{opacity:0}2.5%{opacity:1}16.7%{opacity:1}20.0%{opacity:0}100%{opacity:0}}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}#bg[hidden]{display:none}#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:bgfade 14s infinite}#bg:after{content:'';position:absolute;inset:0;background:rgba(246,247,251,.72)}
+@keyframes bgfade{0%{opacity:0}7.5%{opacity:1}50%{opacity:1}60%{opacity:0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   #bg{display:none!important}
@@ -85,9 +85,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
-<div id="bg" hidden><img src="img/7a531e31d080b7d048a2a9d20d5edbfe.webp" alt="" style="animation-delay:0s"><img src="img/a1b4d1c7bfa01733b861a17b74ac8c93.webp" alt="" style="animation-delay:6s"><img src="img/98b05912e534e5d9e1d6d9ca4fdbb48c.webp" alt="" style="animation-delay:12s"><img src="img/f20254156583971153346387f353daba.jpg" alt="" style="animation-delay:18s"><img src="img/6e4a5008062cd169c6f556595e292485.webp" alt="" style="animation-delay:24s"><img src="img/9f4ca0ac6ceeca11cca7d1954f3d1b40.webp" alt="" style="animation-delay:30s"></div>
+<div id="bg" hidden><img src="img/men.webp" alt="" style="animation-delay:0s"><img src="img/ladies.webp" alt="" style="animation-delay:7s"></div>
 <div id="app"></div>
 <div id="toast" class="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
