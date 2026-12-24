@@ -32,7 +32,8 @@ var today = function () { return iso(new Date()); };
 var fdate = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1] : (s || ''); };
 var pad = function (n) { return ('0000' + n).slice(-4); };
 var isAdmin = function () { return !!user && user.email === ADMIN_EMAIL; };
-var isTreas = function () { return !!user && !!role && !!role.email && String(role.email).toLowerCase() === user.email; };
+var treasList = function () { if (!role) return []; if (role.people && role.people.length) return role.people; return role.email ? [{ email: String(role.email).toLowerCase(), mid: role.mid, name: role.name }] : []; };
+var isTreas = function () { return !!user && treasList().some(function (p) { return String(p.email).toLowerCase() === user.email; }); };
 var canWrite = function () { return isAdmin() || isTreas(); };
 var nameOfMid = function (id) { var m = raw.members.filter(function (x) { return x.id === id; })[0]; return m ? m.name : ''; };
 var myName = function () { return allow && nameOfMid(allow.mid) || (isAdmin() ? 'The President' : (user ? user.email : '')); };
@@ -236,13 +237,14 @@ function summaryPage() {
 }
 function rolesPage() {
   var mails = {}; allowAll.forEach(function (a) { if (a.mid) mails[a.mid] = a.id; });
-  var withLogin = raw.members.filter(function (m) { return mails[m.id]; }).sort(function (a, b) { return String(a.name).localeCompare(b.name); });
-  var cur = role && role.mid;
-  return '<h1>Roles</h1><p class="sub">The President (admin) approves vouchers. Choose the Treasurer, who writes vouchers and receipts. Only members who already have a login email can be picked.</p>' +
-    '<div class="card list"><div class="note">President: <b>' + esc(ADMIN_EMAIL) + '</b></div><div class="note">Treasurer: <b>' + (role && role.name ? esc(role.name) : 'not chosen yet') + '</b></div>' +
-    '<label style="max-width:360px">Choose the Treasurer<select id="trSel"><option value="">Select a member</option>' + withLogin.map(function (m) { return '<option value="' + esc(m.id) + '"' + (cur === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('') + '</select></label>' +
-    '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="settreas">Save Treasurer</button>' + (role ? '<button class="btn ghost" data-act="cleartreas">Remove Treasurer</button>' : '') + '</div>' +
-    (raw.members.length && !withLogin.length ? '<p class="muted">No member has a login email yet. Add emails on the main site\'s Members page first.</p>' : '') + '</div>';
+  var list = treasList(), have = {}; list.forEach(function (p) { have[p.mid] = 1; });
+  var pick = raw.members.filter(function (m) { return mails[m.id] && !have[m.id]; }).sort(function (a, b) { return String(a.name).localeCompare(b.name); });
+  return '<h1>Roles</h1><p class="sub">The President (admin) approves vouchers. Add one or more Treasurers, who write vouchers and receipts. Only members who already have a login email can be picked.</p>' +
+    '<div class="card list"><div class="note">President: <b>' + esc(ADMIN_EMAIL) + '</b></div>' +
+    '<h2>Treasurers</h2>' + (list.length ? list.map(function (p) { return '<div class="note item"><span><b>' + esc(p.name || p.email) + '</b></span><button class="btn ghost sm" data-act="deltreas" data-v="' + esc(p.mid || '') + '">Remove</button></div>'; }).join('') : '<p class="muted">No Treasurer chosen yet.</p>') +
+    '<label style="max-width:360px">Add a Treasurer<select id="trSel"><option value="">Select a member</option>' + pick.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('') + '</select></label>' +
+    '<div><button class="btn" data-act="addtreas">Add Treasurer</button></div>' +
+    (raw.members.length && !pick.length && !list.length ? '<p class="muted">No member has a login email yet. Add emails on the main site\'s Members page first.</p>' : '') + '</div>';
 }
 
 // ---------- screens before sign-in ----------
@@ -396,6 +398,10 @@ async function addReceipt(p) {
   } catch (e) { fail(e); }
   ui.busy = false; sched();
 }
+function saveTreas(list, msg) {
+  var p = list.length ? DB.set('roles/treasurer', { people: list, emails: list.map(function (x) { return x.email; }), email: { __del: true }, mid: { __del: true }, name: { __del: true }, at: Date.now() }, true) : DB.del('roles/treasurer');
+  p.then(function () { toast(msg); }).catch(fail);
+}
 function csv() {
   var rows = ledger(), out = [['Date', 'Details', 'Money in', 'Money out', 'Balance']];
   rows.forEach(function (r) { out.push([r.d, r.desc, r.inn || '', r.out || '', r.bal]); });
@@ -421,13 +427,13 @@ document.addEventListener('click', function (ev) {
   else if (a === 'addrec' && p) addReceipt(p);
   else if (a === 'delpv') { if (b.getAttribute('data-confirm') !== '1') { b.setAttribute('data-confirm', '1'); b.textContent = 'Yes, delete it'; return; } DB.del('pv/' + b.getAttribute('data-id')).then(function () { toast('Deleted.'); location.hash = '#/pv'; }).catch(fail); }
   else if (a === 'csv') csv();
-  else if (a === 'settreas') {
+  else if (a === 'addtreas') {
     var id = (document.getElementById('trSel') || {}).value, email = '';
     allowAll.forEach(function (x) { if (x.mid === id) email = x.id; });
     if (!id || !email) { toast('Choose a member who has a login email.'); return; }
-    DB.set('roles/treasurer', { email: email.toLowerCase(), mid: id, name: nameOfMid(id), at: Date.now() }).then(function () { toast(nameOfMid(id) + ' is now the Treasurer.'); }).catch(fail);
+    saveTreas(treasList().concat([{ email: email.toLowerCase(), mid: id, name: nameOfMid(id) }]), nameOfMid(id) + ' is now a Treasurer.');
   }
-  else if (a === 'cleartreas') DB.del('roles/treasurer').then(function () { toast('Treasurer removed.'); }).catch(fail);
+  else if (a === 'deltreas') saveTreas(treasList().filter(function (p) { return p.mid !== v; }), 'Treasurer removed.');
 });
 document.addEventListener('change', function (ev) {
   var t = ev.target;

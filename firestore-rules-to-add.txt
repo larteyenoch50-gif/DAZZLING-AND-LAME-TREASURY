@@ -2,7 +2,7 @@
 // Paste these lines INSIDE the existing  match /databases/{database}/documents { ... }  block,
 // just above its closing brace. Do not delete anything. (v2Admin, v2Signed, v2Me and v2Member already exist there.)
 
-function v2Treasurer() { return v2Signed() && exists(/databases/$(database)/documents/v2_roles/treasurer) && get(/databases/$(database)/documents/v2_roles/treasurer).data.email == v2Me(); }
+function v2Treasurer() { return v2Signed() && exists(/databases/$(database)/documents/v2_roles/treasurer) && v2Me() in get(/databases/$(database)/documents/v2_roles/treasurer).data.emails; }
 
 match /v2_roles/{id} {
   allow read: if v2Admin() || v2Member();
