@@ -315,6 +315,7 @@ function render() {
     else if (rt.r === 'roles') html = isAdmin() ? rolesPage() : '<p class="note">Only the President can change roles.</p>';
     else html = homePage();
     root.innerHTML = shell(html, rt.r);
+    var bgEl = document.getElementById('bg'); if (bgEl) bgEl.hidden = !(user && ready && ['pv', 'cashbook', 'budget', 'summary', 'roles'].indexOf(rt.r) < 0);
   } catch (e) { console.error(e); root.innerHTML = '<div class="login"><h2>Something went wrong</h2><p>' + esc(e.message) + '</p><a class="link" href="#/">Go to the overview</a></div>'; return; }
   Object.keys(keep).forEach(function (id) { var e = document.getElementById(id); if (e && id !== 'monthSel' && id !== 'trSel' && id !== 'f_kind' && id !== 'f_notes') e.value = keep[id]; });
   if (foc) { var f = document.getElementById(foc.id); if (f) { f.focus(); try { f.setSelectionRange(foc.s, foc.e); } catch (e) {} } }
