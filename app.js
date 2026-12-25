@@ -111,7 +111,7 @@ function shell(inner, r) {
   var nav = [['home', 'Overview'], ['pv', 'Vouchers'], ['cashbook', 'Cashbook'], ['budget', 'Budget'], ['summary', 'Summary']];
   if (isAdmin()) nav.push(['roles', 'Roles']);
   var id = themeId();
-  return '<header class="top"><a class="brand" href="#/"><img src="logo.png" alt=""><span><b>Dazzling &amp; Lame</b><small>Treasury</small></span></a>' +
+  return '<header class="top"><a class="brand" href="#/"><span class="logo" role="img" aria-label="Dazzling and Lame logo"></span><span class="tl">Treasury</span></a>' +
     '<nav aria-label="Main">' + nav.map(function (n) { return '<a href="#/' + (n[0] === 'home' ? '' : n[0]) + '" class="' + (r === n[0] || (r === 'pv' && n[0] === 'pv') ? 'on' : '') + '">' + n[1] + '</a>'; }).join('') + '</nav>' +
     '<div class="tools" role="group" aria-label="Colour theme">' + THEMES.map(function (t) { return '<button type="button" class="dot" data-act="theme" data-v="' + t.id + '" aria-label="' + t.label + ' theme" title="' + t.label + '" style="background:' + t.accent + ';box-shadow:' + (t.id === id ? '0 0 0 2px var(--bg),0 0 0 4px var(--fg)' : 'none') + '"></button>'; }).join('') +
     '<a class="chip" href="' + MAIN_SITE + '" style="display:inline-flex;align-items:center">Main site</a><button type="button" class="chip" data-act="signout">Sign out</button></div></header>' +
@@ -256,7 +256,7 @@ function rolesPage() {
 // ---------- screens before sign-in ----------
 function loginView() {
   var up = authMode === 'up', rs = authMode === 'reset';
-  return '<div class="login"><a class="brand" href="#/"><img src="logo.png" alt=""><span><b>Dazzling &amp; Lame</b><small>Treasury</small></span></a>' +
+  return '<div class="login"><a class="brand" href="#/"><span class="logo" role="img" aria-label="Dazzling and Lame logo"></span><span class="tl">Treasury</span></a>' +
     '<h1 style="font-size:48px">' + (up ? 'Create my account' : rs ? 'Reset password' : 'Sign in') + '</h1>' +
     '<p class="muted">' + (up ? 'Use the same email you use on the main site.' : rs ? 'We will email you a link to choose a new password.' : 'Members only. Use the same email and password as the main site.') + '</p>' +
     '<label>Email<input id="lgEmail" type="email" autocomplete="email" value="' + esc(form.email) + '" data-form="email"></label>' +
